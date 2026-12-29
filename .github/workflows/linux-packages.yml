@@ -1,0 +1,89 @@
+name: Linux packages
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "README.md"
+      - "docs/**"
+      - "LICENSE"
+      - "logo.png"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deb:
+    name: Build .deb (Ubuntu 24.04)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build tools and Qt runtime dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build patchelf dpkg-dev python3-pip \
+            libgl1 libegl1 libxkbcommon0 libxkbcommon-x11-0 libfontconfig1 libfreetype6 \
+            libdbus-1-3 libglib2.0-0 libxcb-cursor0 libxcb-xinerama0 libxcb-icccm4 \
+            libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-shape0 libxcb-xkb1 \
+            libxcb-randr0 libxcb-render0 libxcb-shm0 libxcb-sync1 libxcb-xfixes0 \
+            libx11-xcb1 libxcb-glx0 libxcb-util1 libxcb-xtest0
+
+      - name: Install Qt 6.11.2 (aqtinstall)
+        run: |
+          python3 -m pip install --user aqtinstall
+          python3 -m aqt install-qt linux desktop 6.11.2 linux_gcc_64 -m qtmultimedia -O "$HOME/Qt"
+          echo "QT_ROOT=$HOME/Qt/6.11.2/gcc_64" >> "$GITHUB_ENV"
+          echo "$HOME/Qt/6.11.2/gcc_64/bin" >> "$GITHUB_PATH"
+
+      - name: Configure, build and test
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_PREFIX_PATH="$QT_ROOT" -DBUILD_TESTING=ON
+          cmake --build build
+          QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure
+
+      - name: Build .deb
+        run: bash packaging/linux/build-deb.sh 1.0.0 build "$QT_ROOT" packages
+
+      - name: Show package contents
+        run: |
+          dpkg-deb -I packages/JCam-1.0.0-amd64.deb
+          dpkg-deb -c packages/JCam-1.0.0-amd64.deb | head -n 60
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JCam-deb
+          path: packages/JCam-1.0.0-amd64.deb
+          if-no-files-found: error
+
+  flatpak:
+    name: Build Flatpak bundle
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install flatpak-builder
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak flatpak-builder
+          flatpak remote-add --if-not-exists --user flathub https://flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user -y --noninteractive flathub org.kde.Sdk//6.11 org.kde.Platform//6.11
+
+      - name: Build Flatpak bundle
+        run: |
+          mkdir -p packages
+          flatpak-builder --user --repo="$RUNNER_TEMP/jcam-flatpak-repo" \
+            --force-clean --disable-rofiles-fuse \
+            "$RUNNER_TEMP/jcam-flatpak-build" packaging/flatpak/dev.jcam.JCam.yml
+          flatpak build-bundle --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo \
+            "$RUNNER_TEMP/jcam-flatpak-repo" packages/JCam-1.0.0-x86_64.flatpak dev.jcam.JCam
+          ls -lh packages
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JCam-flatpak
+          path: packages/JCam-1.0.0-x86_64.flatpak
+          if-no-files-found: error

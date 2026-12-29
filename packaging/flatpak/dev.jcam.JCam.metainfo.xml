@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>dev.jcam.JCam</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-2.0-only</project_license>
+  <name>JCam</name>
+  <summary>Simple webcam preview</summary>
+  <description>
+    <p>
+      JCam is a small webcam viewer. It lists the cameras attached to your computer and opens a
+      live preview when you click one. No recording, no account and no background service.
+    </p>
+    <ul>
+      <li>Click a camera to open its live preview</li>
+      <li>Switch cameras from the sidebar</li>
+      <li>Camera list updates automatically when devices are attached or removed</li>
+      <li>Keyboard navigation and F5 refresh</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">dev.jcam.JCam.desktop</launchable>
+  <developer_name>JetArndt</developer_name>
+  <url type="homepage">https://github.com/Yzedeka/Jcam</url>
+  <url type="bugtracker">https://github.com/Yzedeka/Jcam/issues</url>
+  <provides>
+    <binary>jcam</binary>
+  </provides>
+  <categories>
+    <category>AudioVideo</category>
+    <category>Video</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.0.0" date="2026-12-30">
+      <description>
+        <p>First release.</p>
+      </description>
+    </release>
+  </releases>
+</component>

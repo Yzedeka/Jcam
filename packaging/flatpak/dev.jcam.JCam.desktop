@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=JCam
+GenericName=Webcam Viewer
+Comment=Preview the video from your webcam
+Exec=jcam
+Icon=dev.jcam.JCam
+Terminal=false
+Categories=AudioVideo;Video;
+Keywords=webcam;camera;preview;video;

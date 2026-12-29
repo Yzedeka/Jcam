@@ -1,0 +1,21 @@
+# Build output
+/build/
+/dist/
+/packages/
+/out/
+/cmake-build-*/
+**/.tools/
+**/.work/
+/.flatpak-repo/
+/.flatpak-build/
+
+# Editor / IDE
+.vs/
+.vscode/
+.idea/
+*.user
+CMakeUserPresets.json
+
+# Python helpers
+__pycache__/
+*.pyc
