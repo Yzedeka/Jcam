@@ -206,7 +206,7 @@ while IFS= read -r -d '' elf; do
     fi
 done < <(find "$appdir" -type f \( -name '*.so*' -o -name 'jcam' \) -print0)
 
-deps_extra="$(sort -u "$deps_file" | grep -Ev '^(libc6|libgcc-s1|libstdc\+\+6|jcam)$' | paste -sd ', ' - || true)"
+deps_extra="$(sort -u "$deps_file" | grep -Ev '^(libc6|libgcc-s1|libstdc\+\+6|jcam)$' | paste -sd ',' - | sed 's/,/, /g' || true)"
 depends="libc6, libgcc-s1, libstdc++6"
 if [ -n "$deps_extra" ]; then
     depends="$depends, $deps_extra"
