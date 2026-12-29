@@ -53,7 +53,9 @@ This produces versioned files in `packages\`:
 - `JCam-<version>-win64-portable.exe` — single-file portable launcher (self-extracting 7-Zip SFX)
 - `JCam-<version>-win64-portable.zip` — portable folder archive
 
-The script needs Inno Setup 7 (`ISCC.exe`) and 7-Zip. It looks for them on `PATH` or in the default install locations; it can also download/install portable copies into `packaging\.tools` when `-DownloadTools` is passed.
+The script needs 7-Zip and Inno Setup 7 (`ISCC.exe`). It looks for them on `PATH` or in the default install locations; `-SevenZip` and `-InnoSetupDir` select specific copies, and `-DownloadTools` downloads/installs Inno Setup into `packaging\.tools` when it is missing.
+
+The single-file portable exe is a small `asInvoker` launcher (`packaging\windows\portable\portable_launcher.cpp`) that embeds the application as a zip payload. On first run it unpacks to `%LOCALAPPDATA%\JCam\portable\<version>\` using Windows' built-in `tar.exe`, then starts `JCam.exe`; later runs start the cached copy directly. It does not require admin rights or Qt on the machine.
 
 ## macOS
 
