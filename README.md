@@ -18,7 +18,7 @@
 ## Features
 
 - Lists your webcams on launch; click one to see it
-- Live, aspect-correct preview that fills the main area
+- Live, aspect-correct preview centered in the main area
 - Switch cameras from the sidebar
 - Automatic camera list updates when devices are plugged in or removed
 - Clean dark-grey interface with a small icon-only refresh button
