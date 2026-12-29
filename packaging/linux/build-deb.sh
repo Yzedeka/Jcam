@@ -76,13 +76,8 @@ Plugins=plugins
 EOF
 
 # ------------------------------------------------------------------ Qt libs
-shopt -s nullglob
-for src in "$qt_lib"/libQt6*.so* "$qt_lib"/libav*.so* "$qt_lib"/libsw*.so* "$qt_lib"/libicu*.so*; do
-    name="$(basename "$src")"
-    [ -e "$src" ] || continue
-    cp -a "$src" "$libdir/$name"
-done
-shopt -u nullglob
+# Only the Qt/FFmpeg libraries actually needed by the executable and the
+# curated plugins below are bundled. They are discovered iteratively with ldd.
 
 # Copy a curated set of runtime plugins (no VNC/EGLFS/GStreamer extras).
 copy_plugins() {
@@ -117,8 +112,10 @@ else
     echo "Warning: Qt FFmpeg multimedia plugin not found in $qt_plugins/multimedia" >&2
 fi
 
-# Copy any non-system dependency that lives inside the Qt prefix (ICU, etc.).
-for pass in 1 2 3; do
+# Copy any dependency that lives inside the Qt prefix (Qt modules, FFmpeg,
+# ICU, ...). Searching $libdir first and then the Qt kit lets every staged ELF
+# reveal its still-missing libraries.
+for pass in 1 2 3 4 5 6; do
     changed=0
     while IFS= read -r -d '' elf; do
         while read -r line; do
@@ -134,7 +131,7 @@ for pass in 1 2 3; do
                     fi
                     ;;
             esac
-        done < <(LD_LIBRARY_PATH="$libdir${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" ldd "$elf" 2>/dev/null || true)
+        done < <(LD_LIBRARY_PATH="$libdir:$qt_lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" ldd "$elf" 2>/dev/null || true)
     done < <(find "$appdir" -type f \( -name '*.so*' -o -name 'jcam' \) -print0)
     [ "$changed" -eq 0 ] && break
 done
