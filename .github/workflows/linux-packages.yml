@@ -54,7 +54,7 @@ jobs:
       - name: Show package contents
         run: |
           dpkg-deb -I packages/JCam-1.0.0-amd64.deb
-          dpkg-deb -c packages/JCam-1.0.0-amd64.deb | head -n 60
+          dpkg-deb -c packages/JCam-1.0.0-amd64.deb | sed -n '1,60p'
 
       - uses: actions/upload-artifact@v4
         with:
