@@ -155,7 +155,7 @@ while IFS= read -r -d '' elf; do
                 echo "Unresolved dependency in $elf: $line" >&2
                 missing=1
             fi
-        done < <(ldd "$elf" 2>/dev/null || true)
+        done < <(LD_LIBRARY_PATH="$libdir${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" ldd "$elf" 2>/dev/null || true)
     fi
 done < <(find "$appdir" -type f \( -name '*.so*' -o -name 'jcam' \) -print0)
 if [ "$missing" -ne 0 ]; then
@@ -205,7 +205,7 @@ while IFS= read -r -d '' elf; do
             if [ -n "$pkg" ]; then
                 echo "$pkg" >> "$deps_file"
             fi
-        done < <(ldd "$elf" 2>/dev/null || true)
+        done < <(LD_LIBRARY_PATH="$libdir${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" ldd "$elf" 2>/dev/null || true)
     fi
 done < <(find "$appdir" -type f \( -name '*.so*' -o -name 'jcam' \) -print0)
 
