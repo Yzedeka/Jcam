@@ -243,6 +243,14 @@ void MainWindow::buildUi() {
     connect(cameraList_, &QListWidget::itemClicked, this, &MainWindow::onItemClicked);
     connect(cameraList_, &QListWidget::itemActivated, this, &MainWindow::onItemActivated);
     connect(refreshButton_, &QPushButton::clicked, this, &MainWindow::reloadCameras);
+
+    // Some camera backends (notably Media Foundation on Windows) can sit in a
+    // starting state without emitting an error when a camera is already in use.
+    // Treat a missing first frame as a failed start so the UI never spins forever.
+    startTimeoutTimer_ = new QTimer(this);
+    startTimeoutTimer_->setSingleShot(true);
+    startTimeoutTimer_->setInterval(5000);
+    connect(startTimeoutTimer_, &QTimer::timeout, this, &MainWindow::onStartTimeout);
 }
 
 bool MainWindow::eventFilter(QObject* watched, QEvent* event) {
@@ -388,6 +396,7 @@ const CameraInfo* MainWindow::cameraForId(const QString& id) const {
 }
 
 void MainWindow::showIdle() {
+    if (startTimeoutTimer_) startTimeoutTimer_->stop();
     preview_->setIdle(cameras_.isEmpty() ? tr("No cameras detected") : tr("No camera selected"));
 }
 
@@ -521,6 +530,7 @@ void MainWindow::activateCamera(const QString& id) {
     preview_->setConnecting();
     updateListStatuses();
 
+    startTimeoutTimer_->start();
     backend_->startCamera(id);
 }
 
@@ -530,6 +540,7 @@ void MainWindow::onFrameReady(const QImage& frame) {
 
     if (viewState_ == ViewState::Connecting) {
         viewState_ = ViewState::Live;
+        startTimeoutTimer_->stop();
         preview_->setLive();
         updateListStatuses();
     }
@@ -539,9 +550,21 @@ void MainWindow::onFrameReady(const QImage& frame) {
 void MainWindow::onCameraError(const QString& message) {
     if (activeId_.isEmpty() || viewState_ == ViewState::Idle) return;
 
+    startTimeoutTimer_->stop();
     backend_->stopCamera();
 
     errorMessage_ = message.trimmed().isEmpty() ? tr("The camera reported an unknown error.") : message.trimmed();
+    viewState_ = ViewState::Error;
+    preview_->setError(errorMessage_);
+    updateListStatuses();
+}
+
+void MainWindow::onStartTimeout() {
+    if (activeId_.isEmpty() || viewState_ != ViewState::Connecting) return;
+
+    backend_->stopCamera();
+
+    errorMessage_ = tr("The camera did not start in time. It may already be in use by another application.");
     viewState_ = ViewState::Error;
     preview_->setError(errorMessage_);
     updateListStatuses();

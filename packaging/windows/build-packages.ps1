@@ -15,7 +15,7 @@
     %LOCALAPPDATA%\JCam\portable\<version>\ and starts JCam.exe from there.
 
 .PARAMETER Version
-    Version written into package names and the installer. Defaults to 1.0.0.
+    Version written into package names and the installer. Defaults to 1.0.1.
 
 .PARAMETER SkipBuild
     Do not run build.ps1 first.
@@ -30,7 +30,7 @@
     Folder containing ISCC.exe. Auto-detected when omitted.
 #>
 param(
-    [string]$Version = "1.0.0",
+    [string]$Version = "1.0.1",
     [switch]$SkipBuild,
     [switch]$DownloadTools,
     [string]$SevenZip = "",

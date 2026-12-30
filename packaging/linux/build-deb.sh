@@ -2,7 +2,7 @@
 # Builds a self-contained Debian/Ubuntu package for JCam.
 #
 # Usage: packaging/linux/build-deb.sh [version] [build-dir] [qt-dir] [out-dir]
-#   version    package version (default: 1.0.0)
+#   version    package version (default: 1.0.1)
 #   build-dir  CMake build directory containing the Linux `jcam` binary (default: build)
 #   qt-dir     Qt prefix containing lib/ and plugins/ (default: detected via qmake6/qtpaths6)
 #   out-dir    output folder for the .deb (default: packages)
@@ -11,7 +11,7 @@
 # libraries/plugins needed at runtime, and derives its Depends field from ldd.
 set -euo pipefail
 
-version="${1:-1.0.0}"
+version="${1:-1.0.1}"
 build_dir="${2:-build}"
 qt_dir="${3:-}"
 out_dir="${4:-packages}"
@@ -174,10 +174,10 @@ Source: https://github.com/Yzedeka/Jcam
 
 Files: *
 Copyright: 2026 JetArndt
-License: GPL-2.0-only
- On Debian systems, the complete text of the GNU General Public License
- version 2 can be found in "/usr/share/common-licenses/GPL-2".
- The full license text is also installed as /usr/share/doc/jcam/LICENSE.
+License: ZSAL-1.0
+ This package is distributed under the Zeax Source-Available License v1
+ (ZSAL v1). The complete license text is installed as
+ /usr/share/doc/jcam/LICENSE.
 EOF
 
 printf 'jcam (%s) stable; urgency=medium\n\n  * Release %s.\n\n -- JetArndt <JetArndt@users.noreply.github.com>  Wed, 30 Dec 2026 12:00:00 +0000\n' \

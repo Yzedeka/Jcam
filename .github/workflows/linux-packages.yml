@@ -49,17 +49,17 @@ jobs:
           QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure
 
       - name: Build .deb
-        run: bash packaging/linux/build-deb.sh 1.0.0 build "$QT_ROOT" packages
+        run: bash packaging/linux/build-deb.sh 1.0.1 build "$QT_ROOT" packages
 
       - name: Show package contents
         run: |
-          dpkg-deb -I packages/JCam-1.0.0-amd64.deb
-          dpkg-deb -c packages/JCam-1.0.0-amd64.deb | sed -n '1,60p'
+          dpkg-deb -I packages/JCam-1.0.1-amd64.deb
+          dpkg-deb -c packages/JCam-1.0.1-amd64.deb | sed -n '1,60p'
 
       - uses: actions/upload-artifact@v4
         with:
           name: JCam-deb
-          path: packages/JCam-1.0.0-amd64.deb
+          path: packages/JCam-1.0.1-amd64.deb
           if-no-files-found: error
 
   flatpak:
@@ -82,11 +82,11 @@ jobs:
             --force-clean --disable-rofiles-fuse \
             "$RUNNER_TEMP/jcam-flatpak-build" packaging/flatpak/dev.jcam.JCam.yml
           flatpak build-bundle --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo \
-            "$RUNNER_TEMP/jcam-flatpak-repo" packages/JCam-1.0.0-x86_64.flatpak dev.jcam.JCam
+            "$RUNNER_TEMP/jcam-flatpak-repo" packages/JCam-1.0.1-x86_64.flatpak dev.jcam.JCam
           ls -lh packages
 
       - uses: actions/upload-artifact@v4
         with:
           name: JCam-flatpak
-          path: packages/JCam-1.0.0-x86_64.flatpak
+          path: packages/JCam-1.0.1-x86_64.flatpak
           if-no-files-found: error

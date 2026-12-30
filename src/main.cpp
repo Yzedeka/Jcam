@@ -11,7 +11,7 @@
 #include <memory>
 
 #ifndef JCAM_VERSION
-#define JCAM_VERSION "1.0.0"
+#define JCAM_VERSION "1.0.1"
 #endif
 
 namespace {
@@ -40,6 +40,16 @@ QPalette makeDarkPalette() {
 }  // namespace
 
 int main(int argc, char* argv[]) {
+#ifdef Q_OS_WIN
+    // Use Qt's native Windows Media Foundation backend by default. Compared
+    // with Qt's FFmpeg backend it avoids loading the FFmpeg libraries and keeps
+    // the live-preview memory footprint noticeably lower. Users can still
+    // override this by setting QT_MEDIA_BACKEND before launching JCam.
+    if (!qEnvironmentVariableIsSet("QT_MEDIA_BACKEND")) {
+        qputenv("QT_MEDIA_BACKEND", "windows");
+    }
+#endif
+
     QApplication app(argc, argv);
     QApplication::setApplicationName(QStringLiteral("JCam"));
     QApplication::setOrganizationName(QStringLiteral("JCam"));

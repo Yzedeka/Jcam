@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Generates the JCam application icon for Windows, macOS, Linux and Qt.
 
-The icon is deliberately plain: a flat grey square with softly rounded corners
-and a white camera glyph, with no gradient or gloss.
+The icon is a transparent-background camera glyph (no tile/background): a
+light-grey camera with a thin dark outline so it stays readable on both light
+and dark title bars and taskbars.
 
 Outputs:
   resources/icons/jcam.png    (512 px, used at runtime via Qt resources)
@@ -18,25 +19,20 @@ import shutil
 import struct
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
 ICONS_DIR = ROOT / "resources" / "icons"
 WIN_DIR = ROOT / "resources" / "win"
 MACOS_DIR = ROOT / "resources" / "macos"
 
-BACKGROUND = (0x5E, 0x5E, 0x5E)
+GLYPH_COLOR = (0xF2, 0xF2, 0xF2)
+OUTLINE_COLOR = (0x26, 0x26, 0x26)
 
 
 def render_icon(size: int) -> Image.Image:
     supersample = 4
     s = size * supersample
-    canvas = Image.new("RGBA", (s, s), BACKGROUND + (255,))
-
-    # Softly rounded square tile mask; flat fill, no gradient or border.
-    tile_mask = Image.new("L", (s, s), 0)
-    ImageDraw.Draw(tile_mask).rounded_rectangle((0, 0, s - 1, s - 1), radius=round(0.14 * s), fill=255)
-    canvas.putalpha(tile_mask)
 
     # Camera glyph mask: bump + body, then cut out the lens and indicator.
     camera_mask = Image.new("L", (s, s), 0)
@@ -59,8 +55,22 @@ def render_icon(size: int) -> Image.Image:
     if size >= 24:
         ellipse(0.755 * s, 0.405 * s, 0.030 * s, 0.030 * s, black)  # indicator light
 
-    glyph = Image.new("RGBA", (s, s), (255, 255, 255, 255))
+    # Thin dark outline around the glyph and its lens hole keeps a light glyph
+    # readable on both light and dark surfaces, with no background tile.
+    # A blurred-threshold grows the mask quickly (MaxFilter with a ~100 px
+    # kernel is far too slow at icon sizes).
+    stroke = max(1.0, 0.028 * s)
+    blurred = camera_mask.filter(ImageFilter.GaussianBlur(radius=stroke / 1.65))
+    threshold = [255 if value >= 10 else 0 for value in range(256)]
+    dilated = blurred.point(threshold)
+    outline_mask = ImageChops.subtract(dilated, camera_mask)
+
+    canvas = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    outline = Image.new("RGBA", (s, s), OUTLINE_COLOR + (255,))
+    outline.putalpha(outline_mask)
+    glyph = Image.new("RGBA", (s, s), GLYPH_COLOR + (255,))
     glyph.putalpha(camera_mask)
+    canvas = Image.alpha_composite(canvas, outline)
     canvas = Image.alpha_composite(canvas, glyph)
 
     if supersample > 1:

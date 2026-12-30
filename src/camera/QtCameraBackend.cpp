@@ -15,17 +15,18 @@
 namespace jcam {
 namespace {
 
-// Matches the preview's preferred camera modes: 720p first, then 1080p, then
-// smaller modes, avoiding 4K frames when a lighter mode exists.
+// Camera modes are ranked for a memory-friendly desktop preview rather than
+// for recording: 960x540 first, then 640x480 (raw, no JPEG decode buffers), and
+// only then 720p/1080p. 960x540 is still sharp at the default preview width.
 double resolutionRank(const QSize& size) {
-    if (size == QSize(1280, 720)) return 0.0;
-    if (size == QSize(1920, 1080)) return 1.0;
-    if (size == QSize(960, 540)) return 2.0;
-    if (size == QSize(640, 480)) return 3.0;
+    if (size == QSize(960, 540)) return 0.0;
+    if (size == QSize(640, 480)) return 1.0;
+    if (size == QSize(1280, 720)) return 2.0;
+    if (size == QSize(1920, 1080)) return 3.0;
     if (size.width() <= 0 || size.height() <= 0) return 1000.0;
 
     const double area = static_cast<double>(size.width()) * static_cast<double>(size.height());
-    const double targetArea = 1280.0 * 720.0;
+    const double targetArea = 960.0 * 540.0;
     double rank = 10.0 + std::fabs(std::log(area / targetArea));
     if (size.width() > 1920 || size.height() > 1080) rank += 10.0;
 

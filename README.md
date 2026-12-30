@@ -22,6 +22,7 @@
 - Switch cameras from the sidebar
 - Automatic camera list updates when devices are plugged in or removed
 - Clean dark-grey interface with a small icon-only refresh button
+- Low-memory preview: native Windows backend and 960×540 / 640×480 camera modes preferred
 - Plain error messages with click-to-retry when a camera is busy or unavailable
 - Keyboard navigation and `F5` refresh
 - Tests and packaging included
@@ -74,4 +75,4 @@ Full per-platform instructions, tests and packaging notes are in [docs/BUILDING.
 
 ## License
 
-Licensed under the GNU General Public License v2. See [LICENSE](LICENSE).
+Licensed under the Zeax Source-Available License v1 (ZSAL v1). See [LICENSE](LICENSE).

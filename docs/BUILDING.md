@@ -106,8 +106,8 @@ cmake --install build --prefix ~/.local
 `packaging/linux/build-deb.sh` bundles the Qt libraries and plugins used by the build and generates a `.deb` targeting `/opt/jcam` with a `/usr/bin/jcam` symlink, desktop entry and icon.
 
 ```sh
-bash packaging/linux/build-deb.sh 1.0.0 build /path/to/Qt/6.x.y/gcc_64 packages
-sudo apt install ./packages/JCam-1.0.0-amd64.deb
+bash packaging/linux/build-deb.sh 1.0.1 build /path/to/Qt/6.x.y/gcc_64 packages
+sudo apt install ./packages/JCam-1.0.1-amd64.deb
 ```
 
 Requirements on the build machine: `dpkg-deb`, `patchelf`, `binutils` (`ldd`), `dpkg` (for dependency detection) and a working Qt build directory. Dependencies are detected from `ldd` and mapped back to Debian packages installed on the build host; build the package on the oldest Ubuntu/Debian release you want to support (the bundled workflow uses Ubuntu 24.04).
@@ -123,10 +123,10 @@ flatpak install --user -y flathub org.kde.Sdk//6.11 org.kde.Platform//6.11
 flatpak-builder --user --repo="$PWD/.flatpak-repo" --force-clean "$PWD/.flatpak-build" packaging/flatpak/dev.jcam.JCam.yml
 mkdir -p packages
 flatpak build-bundle --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo \
-  "$PWD/.flatpak-repo" packages/JCam-1.0.0-x86_64.flatpak dev.jcam.JCam
+  "$PWD/.flatpak-repo" packages/JCam-1.0.1-x86_64.flatpak dev.jcam.JCam
 ```
 
-Install the resulting bundle with `flatpak install --user packages/JCam-1.0.0-x86_64.flatpak`.
+Install the resulting bundle with `flatpak install --user packages/JCam-1.0.1-x86_64.flatpak`.
 
 The Flatpak requests `--device=all` (camera access), X11/Wayland sockets, shared IPC and access to the PipeWire runtime directory for camera sharing on Wayland.
 
@@ -142,7 +142,8 @@ The suite runs on Qt's `offscreen` platform plugin and uses `FakeCameraBackend`,
 ## How it works
 
 - `QtCameraBackend` enumerates devices with `QMediaDevices::videoInputs()`. Clicking a camera creates a `QCamera` + `QMediaCaptureSession` + `QVideoSink`. Frames from `QVideoSink::videoFrameChanged` are converted with `QVideoFrame::toImage()` and emitted to the UI. On error, the camera is torn down and a readable message is emitted. Common busy/permission/disconnected errors are normalized to friendlier text.
-- `MainWindow` owns all state (`Idle`, `Connecting`, `Live`, `Error`). It never keeps a failed session alive; clicking the selected camera again simply calls the backend again. Status is shown only in the plain sidebar subtitle and the centered connecting/error messages; nothing is overlaid on the preview.
+- For lower memory use, JCam prefers 960×540 and 640×480 camera modes before 720p/1080p. On Windows, `main.cpp` selects Qt's native Media Foundation backend (`QT_MEDIA_BACKEND=windows`) unless the variable is already set; this avoids loading the FFmpeg libraries and cuts the live-preview footprint. On the test machine (Logi C270 at 640×480), the process uses about 79 MB working set / 130 MB private bytes while previewing, versus about 89 MB working set / 147 MB private bytes with the FFmpeg backend at 720p.
+- `MainWindow` owns all state (`Idle`, `Connecting`, `Live`, `Error`). It never keeps a failed session alive; clicking the selected camera again simply calls the backend again. A five-second first-frame timeout turns a silent "starting" hang (for example a busy camera on the Windows backend) into the normal error-and-retry state. Status is shown only in the plain sidebar subtitle and the centered connecting/error messages; nothing is overlaid on the preview.
 - `PreviewWidget` does all drawing with `QPainter` and `QImage`. The live image is centered at the largest aspect-correct size that fits, with softly rounded corners and no visible frame.
 - `CameraItemDelegate` paints plain, softly rounded sidebar rows with no outlines or selection bars.
 - The camera backend is behind the pure-virtual `CameraBackend` interface. Tests substitute `FakeCameraBackend`.
@@ -176,3 +177,7 @@ docs/BUILDING.md               This file
 ```
 
 Platform-specific files are packaging metadata only: `resources/win/jcam.rc` embeds the Windows executable icon, `resources/macos/Info.plist.in` declares the camera usage description, and the Linux/Flatpak files provide launcher entries and AppStream metadata. No Windows/macOS/Linux APIs are called from application code.
+
+## License
+
+JCam is licensed under the Zeax Source-Available License v1 (ZSAL v1). See [../LICENSE](../LICENSE).

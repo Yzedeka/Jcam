@@ -10,6 +10,7 @@ class QLabel;
 class QListWidget;
 class QListWidgetItem;
 class QPushButton;
+class QTimer;
 
 namespace jcam {
 
@@ -49,6 +50,7 @@ private Q_SLOTS:
     void onItemActivated(QListWidgetItem* item);
     void onFrameReady(const QImage& frame);
     void onCameraError(const QString& message);
+    void onStartTimeout();
     void activateCamera(const QString& id);
 
 private:
@@ -66,6 +68,7 @@ private:
     QWidget* emptyPanel_ = nullptr;
     QPushButton* refreshButton_ = nullptr;
     PreviewWidget* preview_ = nullptr;
+    QTimer* startTimeoutTimer_ = nullptr;
 
     QList<CameraInfo> cameras_;
     QString activeId_;
